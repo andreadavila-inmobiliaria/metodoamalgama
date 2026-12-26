@@ -419,7 +419,9 @@ function playVideo(){
 }
 big.addEventListener("click", playVideo);
 vid.addEventListener("click", () => { if (vid.paused) playVideo(); else vid.pause(); });
-vid.addEventListener("play", () => { big.hidden = true; });
+let vPlayed = false, vHalf = false;
+vid.addEventListener("play", () => { big.hidden = true; if (!vPlayed){ vPlayed = true; try { if (window.fbq) fbq("trackCustom", "VideoPlay"); } catch(e) {} } });
+vid.addEventListener("timeupdate", () => { if (!vHalf && vid.duration && maxSeen >= vid.duration / 2){ vHalf = true; try { if (window.fbq) fbq("trackCustom", "VideoMitad"); } catch(e) {} } });
 vid.addEventListener("playing", () => { clearTimeout(watchdog); });
 vid.addEventListener("pause", () => { if (!vid.ended && blobState !== "loading") { wantPlay = false; big.hidden = false; clearTimeout(watchdog); } });
 vid.addEventListener("waiting", armWatchdog);
@@ -437,43 +439,52 @@ vid.addEventListener("error", () => { if (blobState === "none" && vid.getAttribu
 
 /* ---------- test con avatar ---------- */
 const Q = [
-  {id:"intencion", t:"¡Hola! Soy Andrea. Gracias por ver el vídeo. ¿Qué te gustaría hacer con tu casa?", hint:"Te haré unas preguntas de un toque para entender bien tu casa y tu situación. Así, cuando hablemos, ya tendré todo el contexto.", o:["Venderla en los próximos meses","Venderla, pero aún sin fecha","Solo saber cuánto vale"]},
-  {id:"tipo", t:"¿Qué tipo de inmueble es?", o:["Piso","Ático o dúplex","Chalet o adosado","Terreno","Local u otro"]},
-  {id:"estado", t:"¿Está ya a la venta?", o:["Todavía no la he puesto a la venta","La anuncié hace menos de un mes","Lleva entre 1 y 3 meses anunciada","Lleva entre 3 y 6 meses anunciada","Lleva más de 6 meses anunciada"]},
-  {id:"visitas", t:"¿Y cómo van las visitas de posibles compradores?", o:["No recibo visitas ni llamadas","Tengo visitas, pero ninguna oferta en firme","Me ofertan por debajo del precio que tengo anunciado"], when: a => a.estado && a.estado !== "Todavía no la he puesto a la venta"},
-  {id:"preocupa", t:"¿Qué es lo que más te preocupa de este proceso?", hint:"Puedes marcar varias.", multi:true, o:["Las negociaciones","Recibir visitas de personas que no van a comprar","Todo lo burocrático y no tener un buen respaldo legal","Vender por debajo de mercado por cansancio","No puedo esperar muchos meses para venderla","Otra cosa"]},
-  {id:"precio", t:"¿Quién le ha puesto precio a tu casa, o cómo vas a hacerlo?", chip:"¡Vas por la mitad!", o:["Tengo acceso a testigos: inmuebles vendidos a precio real","Comparando en portales","El precio lo he decidido yo","No tengo claro cómo hacerlo"]},
-  {id:"material", t:"¿Qué fotos o vídeos vas a enseñar de tu casa?", o:["Voy a contratar a un fotógrafo o videógrafo","Lo haré yo con el móvil","No lo sé todavía"]},
-  {id:"promo", t:"¿Cómo vas a darla a conocer para llegar al comprador?", o:["Portales inmobiliarios","Consultar con alguna agencia de la zona por si tuviera comprador","Entre conocidos","No lo tengo claro"]},
-  {id:"docs", t:"¿Cómo vas con la documentación de la venta?", hint:"Nota simple, certificado energético, último recibo del IBI, certificado de la comunidad…", o:["Creo que lo tengo todo","Me faltan algunas cosas","No lo sé todavía"]},
-  {id:"despues", t:"¿Y qué harás cuando la vendas?", o:["Comprar otra vivienda","Es una segunda vivienda: quiero liquidez para otros proyectos","No lo sé"]},
-  {id:"honorarios", t:"Te lo digo claro desde el principio: mis honorarios son el 5 % y solo los cobro si tu casa se vende. La publicidad la pago yo. ¿Te encaja?", hint:"Sin sorpresas: sabes desde el primer día lo que cuesta.", o:["Sí, me encaja y quiero seguir adelante","No es lo que busco"], stop:1},
+  {id:"intencion", t:"¡Hola! Soy Andrea. Gracias por ver el vídeo. ¿Qué te gustaría hacer con tu casa?", hint:"Son unas preguntas rápidas, de un toque.", o:["Venderla en los próximos meses","Venderla, pero aún sin fecha","Solo saber cuánto vale"]},
+  {id:"honorarios", t:"Te lo digo claro desde el principio: mis honorarios son el 5 % más IVA, solo si tu casa se vende. La publicidad la pago yo. ¿Te encaja?", hint:"Sin sorpresas: sabes desde el primer día lo que cuesta.", o:["Sí, me encaja y quiero seguir adelante","No es lo que busco"], stop:1},
   {id:"compromiso", t:"Trabajo con pocas casas a la vez, en exclusiva, para dedicarles todo. Yo me comprometo con tu venta y te pido el mismo compromiso. ¿Lo vemos así?", o:["Sí, voy en serio","Prefiero varias inmobiliarias"], stop:1},
   {id:"nombre", t:"¡Genial! ¿Cómo te llamas?", input:"nombre"},
-  {id:"contacto", t:"Encantada, {n}. Último paso: ¿dónde te llamo y dónde está la casa?", input:"contacto"}
+  {id:"contacto", t:"Encantada, {n}. ¿Dónde te llamo y dónde está la casa?", input:"contacto"},
+  {id:"puente", phase:2, t:"¡Gracias, {n}! Ya tengo tus datos: te llamo en menos de 24 horas. Para llegar a la llamada con todo el contexto, ¿me cuentas un poco más de tu casa?", hint:"Son preguntas de un toque. Menos de un minuto.", o:["Vale, te cuento","Prefiero contártelo en la llamada"]},
+  {id:"tipo", phase:2, t:"¿Qué tipo de inmueble es?", o:["Piso","Ático o dúplex","Chalet o adosado","Terreno","Local u otro"]},
+  {id:"estado", phase:2, t:"¿Está ya a la venta?", o:["Todavía no la he puesto a la venta","La anuncié hace menos de un mes","Lleva entre 1 y 3 meses anunciada","Lleva entre 3 y 6 meses anunciada","Lleva más de 6 meses anunciada"]},
+  {id:"visitas", phase:2, t:"¿Y cómo van las visitas de posibles compradores?", o:["No recibo visitas ni llamadas","Tengo visitas, pero ninguna oferta en firme","Me ofertan por debajo del precio que tengo anunciado"], when: a => a.estado && a.estado !== "Todavía no la he puesto a la venta"},
+  {id:"preocupa", phase:2, t:"¿Qué es lo que más te preocupa de este proceso?", hint:"Puedes marcar varias.", multi:true, o:["Las negociaciones","Recibir visitas de personas que no van a comprar","Todo lo burocrático y no tener un buen respaldo legal","Vender por debajo de mercado por cansancio","No puedo esperar muchos meses para venderla","Otra cosa"]},
+  {id:"precio", phase:2, t:"¿Quién le ha puesto precio a tu casa, o cómo vas a hacerlo?", o:["Tengo acceso a testigos: inmuebles vendidos a precio real","Comparando en portales","El precio lo he decidido yo","No tengo claro cómo hacerlo"]},
+  {id:"material", phase:2, t:"¿Qué fotos o vídeos vas a enseñar de tu casa?", chip:"¡Ya casi está!", o:["Voy a contratar a un fotógrafo o videógrafo","Lo haré yo con el móvil","No lo sé todavía"]},
+  {id:"promo", phase:2, t:"¿Cómo vas a darla a conocer para llegar al comprador?", o:["Portales inmobiliarios","Consultar con alguna agencia de la zona por si tuviera comprador","Entre conocidos","No lo tengo claro"]},
+  {id:"docs", phase:2, t:"¿Cómo vas con la documentación de la venta?", hint:"Nota simple, certificado energético, último recibo del IBI, certificado de la comunidad…", o:["Creo que lo tengo todo","Me faltan algunas cosas","No lo sé todavía"]},
+  {id:"despues", phase:2, t:"Última: ¿qué harás cuando la vendas?", o:["Comprar otra vivienda","Es una segunda vivienda: quiero liquidez para otros proyectos","No lo sé"]}
 ];
 const KEYS = "ABCDEF";
-const S = {i:0, a:{}, h:[], done:false};
+const S = {i:0, a:{}, h:[], done:false, leadSent:false, started:false};
 const stage = $("stage");
-const flow = () => Q.filter(q => !q.when || q.when(S.a));
+function track(name, params){ try { if (window.fbq) fbq("trackCustom", name, params || {}); } catch(e) {} }
+const phaseOf = q => q.phase || 1;
+const flow = () => Q.filter(q => phaseOf(q) === phaseOf(cur() || Q[0]) && q.id !== "puente" && (!q.when || q.when(S.a)));
 const cur = () => Q[S.i];
 function head(){
-  const f = flow(), pos = f.indexOf(cur());
-  $("qback").hidden = S.done || !S.h.length;
-  $("qfill").style.width = (S.done ? 100 : Math.round(pos / f.length * 100)) + "%";
-  $("qcount").textContent = S.done ? "¡Hecho!" : (pos + 1) + " de " + f.length;
+  const q = cur();
+  $("qback").hidden = S.done || !S.h.length || (q && q.id === "puente");
+  if (S.done || !q){ $("qfill").style.width = "100%"; $("qcount").textContent = "¡Hecho!"; return; }
+  if (q.id === "puente"){ $("qfill").style.width = "100%"; $("qcount").textContent = "¡Datos recibidos!"; return; }
+  const f = flow(), pos = f.indexOf(q);
+  $("qfill").style.width = Math.round(pos / f.length * 100) + "%";
+  $("qcount").textContent = (phaseOf(q) === 2 ? "Tu casa · " : "") + (pos + 1) + " de " + f.length;
 }
 const say = t => esc(t.replace("{n}", S.a.nombre || ""));
 function next(){
   S.h.push(S.i);
   let j = S.i + 1;
   while (j < Q.length && Q[j].when && !Q[j].when(S.a)) j++;
-  S.i = j; render();
+  S.i = j;
+  if (!cur()) return finish(true);
+  render();
 }
 function render(){
   head();
   const q = cur();
   if (!q) return;
+  track("TestPaso", {paso: q.id});
   const top = '<div class="step">' + (q.chip ? '<div class="chipq">' + esc(q.chip) + '</div>' : '') + '<div class="bubble">' + say(q.t) + '</div>' + (q.hint ? '<p class="hint">' + esc(q.hint) + '</p>' : '');
   if (!q.input){
     const chosen = k => q.multi ? (S.a[q.id] || []).includes(q.o[k]) : S.a[q.id] === q.o[k];
@@ -487,7 +498,7 @@ function render(){
   let f = "";
   if (q.input === "nombre") f = '<label>Tu nombre<input type="text" id="fnombre" autocomplete="given-name" value="' + esc(S.a.nombre || "") + '"></label>';
   if (q.input === "contacto") f = '<label>Tu teléfono (WhatsApp)<input type="tel" id="ftel" inputmode="tel" autocomplete="tel" placeholder="600 000 000" value="' + esc(S.a.telefono || "") + '"></label><label>Tu correo electrónico<input type="email" id="femail" inputmode="email" autocomplete="email" placeholder="nombre@correo.com" value="' + esc(S.a.email || "") + '"></label><label>Calle y municipio de la casa<input type="text" id="fdir" autocomplete="street-address" placeholder="Ej.: Calle Mayor, Valdemoro" value="' + esc(S.a.direccion || "") + '"></label><label class="consent"><input type="checkbox" id="fok"><span>Acepto la <a href="' + CONFIG.privacyUrl + '" target="_blank" rel="noopener">política de privacidad</a> y que Andrea me contacte por teléfono, WhatsApp o correo.</span></label>';
-  stage.innerHTML = '<form class="step" id="qf" novalidate>' + (q.chip ? '<div class="chipq">' + esc(q.chip) + '</div>' : '') + '<div class="bubble">' + say(q.t) + '</div><div class="fields">' + f + '<div class="err" id="qerr"></div></div><button class="btn" type="submit">' + (q.input === "contacto" ? "Enviar y empezar" : "Continuar") + ' →</button></form>';
+  stage.innerHTML = '<form class="step" id="qf" novalidate>' + (q.chip ? '<div class="chipq">' + esc(q.chip) + '</div>' : '') + '<div class="bubble">' + say(q.t) + '</div><div class="fields">' + f + '<div class="err" id="qerr"></div></div><button class="btn" type="submit">' + (q.input === "contacto" ? "Enviar" : "Continuar") + ' →</button></form>';
   const form = $("qf");
   form.addEventListener("input", () => { $("qerr").textContent = ""; });
   form.addEventListener("submit", e => { e.preventDefault(); submitInput(q.input); });
@@ -495,6 +506,7 @@ function render(){
 }
 function pick(k){
   const q = cur();
+  if (!S.started){ S.started = true; track("TestInicio"); }
   if (q.multi){
     let arr = [...(S.a[q.id] || [])];
     arr = arr.includes(q.o[k]) ? arr.filter(x => x !== q.o[k]) : [...arr, q.o[k]];
@@ -506,7 +518,12 @@ function pick(k){
   S.a[q.id] = q.o[k];
   if (q.id === "estado" && k === 0) delete S.a.visitas;
   stage.querySelectorAll(".opt")[k].classList.add("sel");
-  if (q.stop && k === q.stop) return setTimeout(goodbye, 200);
+  if (q.stop && k === q.stop){ track(q.id === "honorarios" ? "HonorariosNo" : "CompromisoNo"); return setTimeout(goodbye, 200); }
+  if (q.id === "puente"){
+    if (k === 1){ track("FichaSaltada"); return setTimeout(() => finish(false), 200); }
+    S.h = [];
+    S.i++; return setTimeout(render, 220);
+  }
   setTimeout(next, 220);
 }
 function bad(msg, id){ $("qerr").textContent = msg; const el = $(id); if (el) el.focus(); }
@@ -522,37 +539,61 @@ function submitInput(kind){
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m)) return bad("Revisa tu correo electrónico.", "femail");
   if (d.length < 4) return bad("Dime la calle y el municipio de la casa.", "fdir");
   if (!$("fok").checked) return bad("Acepta la política de privacidad para continuar.", "fok");
-  send();
+  sendLead();
+  $("st2").classList.remove("on"); $("st3").classList.add("on");
+  S.h = []; S.i++; render();
 }
 function goodbye(){
   $("qcount").textContent = "";
   stage.innerHTML = '<div class="step"><div class="bubble">Gracias por tu sinceridad. Mi forma de trabajar no es para todo el mundo, y prefiero decírtelo ahora. Si en algún momento cambias de idea, aquí estaré.</div><div class="opts"><button class="opt" id="regret"><span class="k">↺</span>Me lo he pensado: volver a la pregunta<span class="ar">→</span></button></div></div>';
   $("regret").addEventListener("click", () => { delete S.a[cur().id]; render(); });
 }
-function send(){
+function baseData(formulario){
   const p = new URLSearchParams(location.search), a = S.a;
-  const preocupa = (a.preocupa || []).join(" | ");
+  const d = {
+    formulario: formulario, origen: "landing-amalgama", fecha: new Date().toISOString(), pagina: location.href,
+    nombre: a.nombre, telefono: a.telefono, email: a.email, direccion: a.direccion, ubicacion: a.direccion, codigo_postal: a.direccion,
+    motivo: a.intencion
+  };
+  ["utm_source","utm_medium","utm_campaign","utm_content","fbclid"].forEach(k => { if (p.get(k)) d[k] = p.get(k); });
+  return d;
+}
+function post(data){
+  [CONFIG.webhookUrl, CONFIG.sheetUrl].forEach(u => { try { fetch(u, {method:"POST", mode:"no-cors", keepalive:true, body:new URLSearchParams(data)}).catch(() => {}); } catch(e) {} });
+}
+function sendLead(){
+  if (S.leadSent) return;
+  S.leadSent = true;
+  const a = S.a, data = baseData("landing-amalgama");
+  data.notas = ["Intención: " + a.intencion, "Acepta 5 % más IVA, solo si se vende, y exclusividad: sí", "Ficha de la casa: llega en un segundo aviso si la completa"].join("\n");
+  data.resumen = ["NUEVO LEAD · landing Método AMALGAMA", "Nombre: " + a.nombre, "Teléfono: " + a.telefono, "Email: " + a.email, "Dirección: " + a.direccion, data.notas].join("\n");
+  post(data);
+  try { if (window.fbq) fbq("track", "Lead"); } catch(e) {}
+}
+function sendDetail(){
+  const a = S.a, preocupa = (a.preocupa || []).join(" | ");
   const contexto = [
     "Intención: " + a.intencion, "Tipo: " + a.tipo, "¿A la venta?: " + a.estado,
     a.visitas ? "Visitas: " + a.visitas : "", "Le preocupa: " + preocupa, "Precio: " + a.precio,
-    "Fotos/vídeo: " + a.material, "Promoción: " + a.promo, "Documentación: " + a.docs, "Después de vender: " + a.despues,
-    "Acepta 5 % a éxito y exclusividad: sí"
+    "Fotos/vídeo: " + a.material, "Promoción: " + a.promo, "Documentación: " + a.docs, "Después de vender: " + a.despues
   ].filter(Boolean);
-  const data = {
-    formulario: "landing-amalgama", origen: "landing-amalgama", fecha: new Date().toISOString(), pagina: location.href,
-    nombre: a.nombre, telefono: a.telefono, email: a.email, direccion: a.direccion, ubicacion: a.direccion, codigo_postal: a.direccion,
-    motivo: a.intencion, tipo: a.tipo, estado: a.estado + (a.visitas ? " · " + a.visitas : ""), miedo: preocupa, plazo: a.despues,
+  const data = baseData("landing-amalgama · ficha de la casa");
+  Object.assign(data, {tipo: a.tipo, estado: (a.estado || "") + (a.visitas ? " · " + a.visitas : ""), miedo: preocupa, plazo: a.despues,
     visitas: a.visitas || "", preocupaciones: preocupa, precio: a.precio, material: a.material, promocion: a.promo, documentacion: a.docs, despues: a.despues,
-    notas: contexto.join("\n")
-  };
-  ["utm_source","utm_medium","utm_campaign","utm_content","fbclid"].forEach(k => { if (p.get(k)) data[k] = p.get(k); });
-  data.resumen = ["Formulario: landing Método AMALGAMA", "Nombre: " + a.nombre, "Teléfono: " + a.telefono, "Email: " + a.email, "Dirección: " + a.direccion].concat(contexto).join("\n");
-  [CONFIG.webhookUrl, CONFIG.sheetUrl].forEach(u => { try { fetch(u, {method:"POST", mode:"no-cors", keepalive:true, body:new URLSearchParams(data)}).catch(() => {}); } catch(e) {} });
-  try { if (window.fbq) fbq("track", "Lead"); } catch(e) {}
+    notas: contexto.join("\n")});
+  data.resumen = ["FICHA DE LA CASA · " + a.nombre, "Teléfono: " + a.telefono, "Dirección: " + a.direccion].concat(contexto).join("\n");
+  post(data);
+  track("FichaCompleta");
+}
+function finish(full){
+  if (full) sendDetail();
   S.done = true; head();
-  $("st2").classList.remove("on"); $("st3").classList.add("on");
+  const a = S.a;
   const wa = "https://wa.me/" + CONFIG.whatsapp + "?text=" + encodeURIComponent("Hola Andrea, soy " + a.nombre + ". Acabo de rellenar tu formulario para vender mi casa.");
-  stage.innerHTML = '<div class="step"><div class="bubble">¡Gracias, ' + esc(a.nombre) + '! Gracias por tu tiempo y por contarme más sobre tu inmueble. Con todo esto llegaré a nuestra videollamada con mejor contexto y así poder ayudarte de verdad. La agendamos en menos de 24 horas. Si lo prefieres, puedes reservarla ya.</div><div class="opts"><a class="btn coral" style="max-width:none" href="' + CONFIG.bookingUrl + '" target="_blank" rel="noopener">Reservar videollamada</a><a class="opt" style="justify-content:center;text-decoration:none" href="' + wa + '" target="_blank" rel="noopener">Escribirme por WhatsApp</a></div></div>';
+  const msg = full
+    ? '¡Gracias, ' + esc(a.nombre) + '! Gracias por tu tiempo y por contarme más sobre tu inmueble. Con todo esto llegaré a nuestra videollamada con mejor contexto y así poder ayudarte de verdad. La agendamos en menos de 24 horas. Si lo prefieres, puedes reservarla ya.'
+    : '¡Perfecto, ' + esc(a.nombre) + '! Me lo cuentas en la videollamada. La agendamos en menos de 24 horas. Si lo prefieres, puedes reservarla ya.';
+  stage.innerHTML = '<div class="step"><div class="bubble">' + msg + '</div><div class="opts"><a class="btn coral" style="max-width:none" href="' + CONFIG.bookingUrl + '" target="_blank" rel="noopener">Reservar videollamada</a><a class="opt" style="justify-content:center;text-decoration:none" href="' + wa + '" target="_blank" rel="noopener">Escribirme por WhatsApp</a></div></div>';
 }
 $("qback").addEventListener("click", () => { if (S.h.length){ S.i = S.h.pop(); render(); } });
 document.addEventListener("keydown", e => {
