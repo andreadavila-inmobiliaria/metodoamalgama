@@ -552,15 +552,15 @@ const Q = [
   {id:"compromiso", t:"Trabajo con pocas casas a la vez, en exclusiva, para dedicarles todo. Yo me comprometo con tu venta y te pido el mismo compromiso. ¿Lo vemos así?", o:["Sí, voy en serio","Prefiero varias inmobiliarias"], stop:1},
   {id:"nombre", t:"¡Genial! ¿Cómo te llamas?", input:"nombre"},
   {id:"contacto", t:"Encantada, {n}. ¿Dónde te llamo y dónde está la casa?", input:"contacto"},
-  {id:"puente", phase:2, t:"¡Gracias, {n}! Ya tengo tus datos: te llamo en menos de 24 horas. Para llegar a la llamada con todo el contexto, ¿me cuentas un poco más de tu casa?", hint:"Son preguntas de un toque. Menos de un minuto.", o:["Vale, te cuento","Prefiero contártelo en la llamada"]},
-  {id:"tipo", phase:2, t:"¿Qué tipo de inmueble es?", o:["Piso","Ático o dúplex","Chalet o adosado","Terreno","Local u otro"]},
-  {id:"estado", phase:2, t:"¿Está ya a la venta?", o:["Todavía no la he puesto a la venta","La anuncié hace menos de un mes","Lleva entre 1 y 3 meses anunciada","Lleva entre 3 y 6 meses anunciada","Lleva más de 6 meses anunciada"]},
-  {id:"visitas", phase:2, t:"¿Y cómo van las visitas de posibles compradores?", o:["No recibo visitas ni llamadas","Tengo visitas, pero ninguna oferta en firme","Me ofertan por debajo del precio que tengo anunciado"], when: a => a.estado && a.estado !== "Todavía no la he puesto a la venta"},
-  {id:"preocupa", phase:2, t:"¿Qué es lo que más te preocupa de este proceso?", hint:"Puedes marcar varias.", multi:true, o:["Las negociaciones","Recibir visitas de personas que no van a comprar","Todo lo burocrático y no tener un buen respaldo legal","Vender por debajo de mercado por cansancio","No puedo esperar muchos meses para venderla","Otra cosa"]},
-  {id:"precio", phase:2, t:"¿Quién le ha puesto precio a tu casa, o cómo vas a hacerlo?", o:["Tengo acceso a testigos: inmuebles vendidos a precio real","Comparando en portales","El precio lo he decidido yo","No tengo claro cómo hacerlo"]},
-  {id:"material", phase:2, t:"¿Qué fotos o vídeos vas a enseñar de tu casa?", chip:"¡Ya casi está!", o:["Voy a contratar a un fotógrafo o videógrafo","Lo haré yo con el móvil","No lo sé todavía"]},
-  {id:"docs", phase:2, t:"¿Cómo vas con la documentación de la venta?", hint:"Nota simple, certificado energético, último recibo del IBI, certificado de la comunidad…", o:["Creo que lo tengo todo","Me faltan algunas cosas","No lo sé todavía"]},
-  {id:"despues", phase:2, t:"Última: ¿qué harás cuando la vendas?", o:["Comprar otra vivienda","Es una segunda vivienda: quiero liquidez para otros proyectos","No lo sé"]}
+  {id:"puente", phase:2, t:"¡Gracias, {n}! Ya tengo tus datos y te llamo en menos de 24 horas. Cuanto más me cuentes ahora, mejor entenderé tu caso y más útil será nuestra llamada. ¿Seguimos?", hint:"Son preguntas de un toque. Menos de un minuto.", o:["Vale, te cuento","Prefiero contártelo en la llamada"]},
+  {id:"tipo", phase:2, t:"¿Qué tipo de inmueble es?", hint:"Así preparo datos de ventas reales de casas como la tuya.", o:["Piso","Ático o dúplex","Chalet o adosado","Terreno","Local u otro"]},
+  {id:"estado", phase:2, t:"¿Tu casa está ya a la venta?", hint:"Me ayuda a entender en qué punto estás y qué ha pasado hasta ahora.", o:["Todavía no la he puesto a la venta","La anuncié hace menos de un mes","Lleva entre 1 y 3 meses anunciada","Lleva entre 3 y 6 meses anunciada","Lleva más de 6 meses anunciada"]},
+  {id:"visitas", phase:2, t:"¿Y cómo van las visitas de posibles compradores?", hint:"Así veo qué está funcionando y qué no.", o:["No recibo visitas ni llamadas","Tengo visitas, pero ninguna oferta en firme","Me ofertan por debajo del precio que tengo anunciado"], when: a => a.estado && a.estado !== "Todavía no la he puesto a la venta"},
+  {id:"preocupa", phase:2, t:"¿Qué es lo que más te preocupa de este proceso?", hint:"Puedes marcar varias. Quiero saber qué te importa más para centrarme en ello.", multi:true, o:["Las negociaciones","Recibir visitas de personas que no van a comprar","Todo lo burocrático y no tener un buen respaldo legal","Vender por debajo de mercado por cansancio","No puedo esperar muchos meses para venderla","Otra cosa"]},
+  {id:"precio", phase:2, t:"¿Tienes ya un precio en mente para tu casa?", hint:"Sin compromiso: en la llamada lo revisamos juntos con datos reales.", o:["Sí, con datos de ventas reales de la zona","Sí, comparando con anuncios de portales","Sí, uno que he decidido yo","Todavía no"]},
+  {id:"material", phase:2, t:"¿Tienes fotos o vídeos de tu casa?", chip:"¡Ya casi está!", hint:"Me sirve para hacerme una idea antes de verla.", o:["Sí, fotos o vídeo profesionales","Algunas, hechas con el móvil","Todavía no tengo"]},
+  {id:"docs", phase:2, t:"¿Cómo vas con la documentación de la venta?", hint:"Nota simple, certificado energético, último recibo del IBI, certificado de la comunidad… Si te falta algo, te ayudo a conseguirlo.", o:["Creo que lo tengo todo","Me faltan algunas cosas","No lo sé todavía"]},
+  {id:"despues", phase:2, t:"Última: ¿qué harás cuando la vendas?", hint:"Saber tu siguiente paso me ayuda a planificar los plazos contigo.", o:["Comprar otra vivienda","Es una segunda vivienda: quiero liquidez para otros proyectos","No lo sé"]}
 ];
 const KEYS = "ABCDEF";
 const S = {i:0, a:{}, h:[], done:false, leadSent:false, started:false};
@@ -604,7 +604,7 @@ function render(){
   }
   let f = "";
   if (q.input === "nombre") f = '<label>Tu nombre<input type="text" id="fnombre" autocomplete="given-name" value="' + esc(S.a.nombre || "") + '"></label>';
-  if (q.input === "contacto") f = '<label>Tu teléfono (WhatsApp)<input type="tel" id="ftel" inputmode="tel" autocomplete="tel" placeholder="600 000 000" value="' + esc(S.a.telefono || "") + '"></label><label>Tu correo electrónico<input type="email" id="femail" inputmode="email" autocomplete="email" placeholder="nombre@correo.com" value="' + esc(S.a.email || "") + '"></label><label>Calle y municipio de la casa<input type="text" id="fdir" autocomplete="street-address" placeholder="Ej.: Calle Mayor, Valdemoro" value="' + esc(S.a.direccion || "") + '"></label><label class="consent"><input type="checkbox" id="fok"><span>Acepto la <a href="' + CONFIG.privacyUrl + '" target="_blank" rel="noopener">política de privacidad</a> y que Andrea me contacte por teléfono, WhatsApp o correo.</span></label>';
+  if (q.input === "contacto") f = '<label>Tu teléfono (WhatsApp)<input type="tel" id="ftel" inputmode="tel" autocomplete="tel" placeholder="600 000 000" value="' + esc(S.a.telefono || "") + '"></label><label>Tu correo electrónico<input type="email" id="femail" inputmode="email" autocomplete="email" placeholder="nombre@correo.com" value="' + esc(S.a.email || "") + '"></label><label>Dirección de la casa (calle, número y municipio)<small style="display:block;font-weight:600;color:var(--muted)">Con ella miro el catastro antes de llamarte.</small><input type="text" id="fdir" autocomplete="street-address" placeholder="Ej.: Calle Mayor 12, Valdemoro" value="' + esc(S.a.direccion || "") + '"></label><label class="consent"><input type="checkbox" id="fok"><span>Acepto la <a href="' + CONFIG.privacyUrl + '" target="_blank" rel="noopener">política de privacidad</a> y que Andrea me contacte por teléfono, WhatsApp o correo.</span></label>';
   stage.innerHTML = '<form class="step" id="qf" novalidate>' + (q.chip ? '<div class="chipq">' + esc(q.chip) + '</div>' : '') + '<div class="bubble">' + say(q.t) + '</div><div class="fields">' + f + '<div class="err" id="qerr"></div></div><button class="btn" type="submit">' + (q.input === "contacto" ? "Enviar" : "Continuar") + ' →</button></form>';
   const form = $("qf");
   form.addEventListener("input", () => { $("qerr").textContent = ""; });
@@ -644,7 +644,7 @@ function submitInput(kind){
   S.a.telefono = t; S.a.email = m; S.a.direccion = d;
   if (t.replace(/\D/g, "").length < 9) return bad("Revisa tu teléfono.", "ftel");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m)) return bad("Revisa tu correo electrónico.", "femail");
-  if (d.length < 4) return bad("Dime la calle y el municipio de la casa.", "fdir");
+  if (d.length < 4) return bad("Dime la dirección de la casa: calle, número y municipio.", "fdir");
   if (!$("fok").checked) return bad("Acepta la política de privacidad para continuar.", "fok");
   sendLead();
   $("st2").classList.remove("on"); $("st3").classList.add("on");
