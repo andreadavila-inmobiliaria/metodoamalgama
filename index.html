@@ -559,7 +559,6 @@ const Q = [
   {id:"preocupa", phase:2, t:"¿Qué es lo que más te preocupa de este proceso?", hint:"Puedes marcar varias.", multi:true, o:["Las negociaciones","Recibir visitas de personas que no van a comprar","Todo lo burocrático y no tener un buen respaldo legal","Vender por debajo de mercado por cansancio","No puedo esperar muchos meses para venderla","Otra cosa"]},
   {id:"precio", phase:2, t:"¿Quién le ha puesto precio a tu casa, o cómo vas a hacerlo?", o:["Tengo acceso a testigos: inmuebles vendidos a precio real","Comparando en portales","El precio lo he decidido yo","No tengo claro cómo hacerlo"]},
   {id:"material", phase:2, t:"¿Qué fotos o vídeos vas a enseñar de tu casa?", chip:"¡Ya casi está!", o:["Voy a contratar a un fotógrafo o videógrafo","Lo haré yo con el móvil","No lo sé todavía"]},
-  {id:"promo", phase:2, t:"¿Cómo vas a darla a conocer para llegar al comprador?", o:["Portales inmobiliarios","Consultar con alguna agencia de la zona por si tuviera comprador","Entre conocidos","No lo tengo claro"]},
   {id:"docs", phase:2, t:"¿Cómo vas con la documentación de la venta?", hint:"Nota simple, certificado energético, último recibo del IBI, certificado de la comunidad…", o:["Creo que lo tengo todo","Me faltan algunas cosas","No lo sé todavía"]},
   {id:"despues", phase:2, t:"Última: ¿qué harás cuando la vendas?", o:["Comprar otra vivienda","Es una segunda vivienda: quiero liquidez para otros proyectos","No lo sé"]}
 ];
@@ -684,11 +683,11 @@ function sendDetail(){
   const contexto = [
     "Intención: " + a.intencion, "Tipo: " + a.tipo, "¿A la venta?: " + a.estado,
     a.visitas ? "Visitas: " + a.visitas : "", "Le preocupa: " + preocupa, "Precio: " + a.precio,
-    "Fotos/vídeo: " + a.material, "Promoción: " + a.promo, "Documentación: " + a.docs, "Después de vender: " + a.despues
+    "Fotos/vídeo: " + a.material, "Documentación: " + a.docs, "Después de vender: " + a.despues
   ].filter(Boolean);
   const data = baseData("landing-amalgama · ficha de la casa");
   Object.assign(data, {tipo: a.tipo, estado: (a.estado || "") + (a.visitas ? " · " + a.visitas : ""), miedo: preocupa, plazo: a.despues,
-    visitas: a.visitas || "", preocupaciones: preocupa, precio: a.precio, material: a.material, promocion: a.promo, documentacion: a.docs, despues: a.despues,
+    visitas: a.visitas || "", preocupaciones: preocupa, precio: a.precio, material: a.material, documentacion: a.docs, despues: a.despues,
     notas: contexto.join("\n")});
   data.resumen = ["FICHA DE LA CASA · " + a.nombre, "Teléfono: " + a.telefono, "Dirección: " + a.direccion].concat(contexto).join("\n");
   post(data);
