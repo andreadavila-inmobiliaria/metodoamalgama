@@ -447,6 +447,7 @@ const CONFIG = {
   sheetUrl: "https://script.google.com/macros/s/AKfycbzrFYkB_W0a03tEfwUu1xjf4p4J3w_LmPDfw4_XX-9h5Pr9_AhT6p2BsCBdkx7zj2uhDw/exec",
   bookingUrl: "https://calendly.com/andrea-davila-noow/45",
   privacyUrl: "https://andreadavila.tuinmo.es/privacidad",
+  simuladorUrl: "https://simulador.noow.es/?id=3db6d9fec069427f93da63e933ebe11d&utm_source=landing&utm_medium=web&utm_campaign=amalgama",
   unlockAt: 0.97
 };
 const $ = id => document.getElementById(id);
@@ -546,28 +547,28 @@ vid.addEventListener("error", () => { if (blobState === "none" && vid.getAttribu
 
 /* ---------- test con avatar ---------- */
 const Q = [
-  {id:"intencion", t:"¡Hola! Soy Andrea. ¿Qué te gustaría hacer con tu casa?", hint:"Son unas preguntas rápidas, de un toque.", o:["Venderla en los próximos meses","Venderla, pero aún sin fecha","Solo saber cuánto vale"]},
+  {id:"intencion", t:"¡Hola! Soy Andrea. ¿Qué te gustaría hacer con tu casa?", hint:"Son unas preguntas rápidas, de un toque. Cuanto más me cuentes, mejor entenderé tu caso.", o:["Venderla en los próximos meses","Venderla, pero aún sin fecha","Solo saber cuánto vale"]},
   {id:"seguro", when:a => a.intencion === "Solo saber cuánto vale", t:"Te entiendo. Antes de seguir, te cuento cómo trabajo: acompaño a pocas personas a la vez, que de verdad quieren vender, y me implico al cien por cien con cada una. ¿Es tu caso?", o:["Sí, quiero vender y busco a alguien que vaya en serio","No, de momento solo tenía curiosidad"], stop:1},
-  {id:"honorarios", t:"Te lo digo claro desde el principio: mis honorarios son el 5 % más IVA, solo si tu casa se vende. La publicidad la pago yo. ¿Te encaja?", hint:"Sin sorpresas: sabes desde el primer día lo que cuesta.", o:["Sí, me encaja y quiero seguir adelante","No es lo que busco"], stop:1},
-  {id:"compromiso", t:"Trabajo con pocas casas a la vez, en exclusiva, para dedicarles todo. Yo me comprometo con tu venta y te pido el mismo compromiso. ¿Lo vemos así?", o:["Sí, voy en serio","Prefiero varias inmobiliarias"], stop:1},
-  {id:"nombre", t:"¡Genial! ¿Cómo te llamas?", input:"nombre"},
-  {id:"contacto", t:"Encantada, {n}. ¿Dónde te llamo y dónde está la casa?", input:"contacto"},
-  {id:"puente", phase:2, t:"¡Gracias, {n}! Ya tengo tus datos y te llamo en menos de 24 horas. Cuanto más me cuentes ahora, mejor entenderé tu caso y más útil será nuestra llamada. ¿Seguimos?", hint:"Son preguntas de un toque. Menos de un minuto.", o:["Vale, te cuento","Prefiero contártelo en la llamada"]},
-  {id:"tipo", phase:2, t:"¿Qué tipo de inmueble es?", hint:"Así preparo datos de ventas reales de casas como la tuya.", o:["Piso","Ático o dúplex","Chalet o adosado","Terreno","Local u otro"]},
-  {id:"estado", phase:2, t:"¿Tu casa está ya a la venta?", hint:"Me ayuda a entender en qué punto estás y qué ha pasado hasta ahora.", o:["Todavía no la he puesto a la venta","La anuncié hace menos de un mes","Lleva entre 1 y 3 meses anunciada","Lleva entre 3 y 6 meses anunciada","Lleva más de 6 meses anunciada"]},
-  {id:"visitas", phase:2, t:"¿Y cómo van las visitas de posibles compradores?", hint:"Así veo qué está funcionando y qué no.", o:["No recibo visitas ni llamadas","Tengo visitas, pero ninguna oferta en firme","Me ofertan por debajo del precio que tengo anunciado"], when: a => a.estado && a.estado !== "Todavía no la he puesto a la venta"},
-  {id:"preocupa", phase:2, t:"¿Qué es lo que más te preocupa de este proceso?", hint:"Puedes marcar varias. Quiero saber qué te importa más para centrarme en ello.", multi:true, o:["Las negociaciones","Recibir visitas de personas que no van a comprar","Todo lo burocrático y no tener un buen respaldo legal","Vender por debajo de mercado por cansancio","No puedo esperar muchos meses para venderla","Otra cosa"]},
-  {id:"precio", phase:2, t:"¿Tienes ya un precio en mente para tu casa?", hint:"Sin compromiso: en la llamada lo revisamos juntos con datos reales.", o:["Sí, con datos de ventas reales de la zona","Sí, comparando con anuncios de portales","Sí, uno que he decidido yo","Todavía no"]},
-  {id:"material", phase:2, t:"¿Tienes fotos o vídeos de tu casa?", chip:"¡Ya casi está!", hint:"Me sirve para hacerme una idea antes de verla.", o:["Sí, fotos o vídeo profesionales","Algunas, hechas con el móvil","Todavía no tengo"]},
-  {id:"docs", phase:2, t:"¿Cómo vas con la documentación de la venta?", hint:"Nota simple, certificado energético, último recibo del IBI, certificado de la comunidad… Si te falta algo, te ayudo a conseguirlo.", o:["Creo que lo tengo todo","Me faltan algunas cosas","No lo sé todavía"]},
-  {id:"despues", phase:2, t:"Última: ¿qué harás cuando la vendas?", hint:"Saber tu siguiente paso me ayuda a planificar los plazos contigo.", o:["Comprar otra vivienda","Es una segunda vivienda: quiero liquidez para otros proyectos","No lo sé"]}
+  {id:"tipo", t:"¿Qué tipo de inmueble es?", hint:"Así preparo datos de ventas reales de casas como la tuya.", o:["Piso","Ático o dúplex","Chalet o adosado","Terreno","Local u otro"]},
+  {id:"estado", t:"¿Tu casa está ya a la venta?", hint:"Me ayuda a entender en qué punto estás y qué ha pasado hasta ahora.", o:["Todavía no la he puesto a la venta","La anuncié hace menos de un mes","Lleva entre 1 y 3 meses anunciada","Lleva entre 3 y 6 meses anunciada","Lleva más de 6 meses anunciada"]},
+  {id:"visitas", t:"¿Y cómo van las visitas de posibles compradores?", hint:"Así veo qué está funcionando y qué no.", o:["No recibo visitas ni llamadas","Tengo visitas, pero ninguna oferta en firme","Me ofertan por debajo del precio que tengo anunciado"], when: a => a.estado && a.estado !== "Todavía no la he puesto a la venta"},
+  {id:"preocupa", t:"¿Qué es lo que más te preocupa de este proceso?", hint:"Puedes marcar varias. Quiero saber qué te importa más para centrarme en ello.", multi:true, o:["Las negociaciones","Recibir visitas de personas que no van a comprar","Todo lo burocrático y no tener un buen respaldo legal","Vender por debajo de mercado por cansancio","No puedo esperar muchos meses para venderla","Otra cosa"]},
+  {id:"precio", t:"¿Tienes ya un precio en mente para tu casa?", hint:"Sin compromiso: en la llamada lo revisamos juntos con datos reales.", o:["Sí, con datos de ventas reales de la zona","Sí, comparando con anuncios de portales","Sí, uno que he decidido yo","Todavía no"]},
+  {id:"material", t:"¿Tienes fotos o vídeos de tu casa?", hint:"Me sirve para hacerme una idea antes de verla.", o:["Sí, fotos o vídeo profesionales","Algunas, hechas con el móvil","Todavía no tengo"]},
+  {id:"docs", t:"¿Cómo vas con la documentación de la venta?", hint:"Nota simple, certificado energético, último recibo del IBI, certificado de la comunidad… Si te falta algo, te ayudo a conseguirlo.", o:["Creo que lo tengo todo","Me faltan algunas cosas","No lo sé todavía"]},
+  {id:"despues", t:"¿Qué harás cuando la vendas?", hint:"Saber tu siguiente paso me ayuda a planificar los plazos contigo.", o:["Comprar otra vivienda","Es una segunda vivienda: quiero liquidez para otros proyectos","No lo sé"]},
+  {id:"porque", chip:"¡Ya casi está!", t:"Antes de terminar, te cuento cómo trabajo: invierto de mi bolsillo en publicidad para llegar a compradores que encajen con tu casa, me encargo de todo el proceso hasta la notaría y solo cobro si se vende. Si no se vende, no cobro nada.", o:["Entendido, sigamos"]},
+  {id:"honorarios", t:"Por eso mis honorarios son el 5 % más IVA, y solo si tu casa se vende. La publicidad corre de mi cuenta. ¿Te encaja?", hint:"Sin sorpresas: sabes desde el primer día lo que cuesta.", o:["Sí, me encaja y quiero seguir adelante","No es lo que busco"], stop:1},
+  {id:"compromiso", t:"Y como invierto en tu casa mi tiempo y mi dinero, trabajo en exclusiva y con pocas casas a la vez. Yo me comprometo con tu venta y te pido el mismo compromiso. ¿Lo vemos así?", o:["Sí, voy en serio","Prefiero varias inmobiliarias"], stop:1},
+  {id:"nombre", t:"¡Genial! Último paso: ¿cómo te llamas?", input:"nombre"},
+  {id:"contacto", t:"Encantada, {n}. ¿Dónde te llamo y dónde está la casa?", input:"contacto"}
 ];
 const KEYS = "ABCDEF";
 const S = {i:0, a:{}, h:[], done:false, leadSent:false, started:false};
 const stage = $("stage");
 function track(name, params){ try { if (window.fbq) fbq("trackCustom", name, params || {}); } catch(e) {} }
 const phaseOf = q => q.phase || 1;
-const flow = () => Q.filter(q => phaseOf(q) === phaseOf(cur() || Q[0]) && q.id !== "puente" && (!q.when || q.when(S.a)));
+const flow = () => Q.filter(q => !q.when || q.when(S.a));
 const cur = () => Q[S.i];
 function head(){
   const q = cur();
@@ -576,7 +577,7 @@ function head(){
   if (q.id === "puente"){ $("qfill").style.width = "100%"; $("qcount").textContent = "¡Datos recibidos!"; return; }
   const f = flow(), pos = f.indexOf(q);
   $("qfill").style.width = Math.round(pos / f.length * 100) + "%";
-  $("qcount").textContent = (phaseOf(q) === 2 ? "Tu casa · " : "") + (pos + 1) + " de " + f.length;
+  $("qcount").textContent = (pos + 1) + " de " + f.length;
 }
 const say = t => esc(t.replace("{n}", S.a.nombre || ""));
 function next(){
@@ -584,7 +585,7 @@ function next(){
   let j = S.i + 1;
   while (j < Q.length && Q[j].when && !Q[j].when(S.a)) j++;
   S.i = j;
-  if (!cur()) return finish(true);
+  if (!cur()) return finish();
   render();
 }
 function render(){
@@ -626,11 +627,6 @@ function pick(k){
   if (q.id === "estado" && k === 0) delete S.a.visitas;
   stage.querySelectorAll(".opt")[k].classList.add("sel");
   if (q.stop && k === q.stop){ track(q.id === "honorarios" ? "HonorariosNo" : q.id === "seguro" ? "SoloPrecioNo" : "CompromisoNo"); return setTimeout(() => goodbye(q.id), 200); }
-  if (q.id === "puente"){
-    if (k === 1){ track("FichaSaltada"); return setTimeout(() => finish(false), 200); }
-    S.h = [];
-    S.i++; return setTimeout(render, 220);
-  }
   setTimeout(next, 220);
 }
 function bad(msg, id){ $("qerr").textContent = msg; const el = $(id); if (el) el.focus(); }
@@ -648,13 +644,15 @@ function submitInput(kind){
   if (!$("fok").checked) return bad("Acepta la política de privacidad para continuar.", "fok");
   sendLead();
   $("st2").classList.remove("on"); $("st3").classList.add("on");
-  S.h = []; S.i++; render();
+  finish();
 }
 function goodbye(id){
   $("qcount").textContent = "";
   const msg = id === "seguro" ? "Gracias por tu sinceridad. Ahora mismo me dedico solo a personas que ya han decidido vender, porque así puedo implicarme de verdad con cada una. Cuando des el paso, estaré encantada de ayudarte." : "Gracias por tu sinceridad. Mi forma de trabajar no es para todo el mundo, y prefiero decírtelo ahora. Si en algún momento cambias de idea, aquí estaré.";
-  stage.innerHTML = '<div class="step"><div class="bubble">' + msg + '</div><div class="opts"><button class="opt" id="regret"><span class="k">↺</span>Me lo he pensado: volver a la pregunta<span class="ar">→</span></button></div></div>';
+  const sim = id === "seguro" ? '<p class="hint" style="text-align:left">Si aun así quieres una primera idea, puedes usar el simulador de NOOW. Ten en cuenta que es una cifra orientativa y automática: en ningún caso sustituye a una valoración hecha por un profesional que conozca tu casa y tu zona.</p><a class="btn coral" style="max-width:none;margin:6px 0 14px" id="simbtn" href="' + CONFIG.simuladorUrl + '" target="_blank" rel="noopener">Ver un precio orientativo</a>' : '';
+  stage.innerHTML = '<div class="step"><div class="bubble">' + msg + '</div>' + sim + '<div class="opts"><button class="opt" id="regret"><span class="k">↺</span>Me lo he pensado: volver a la pregunta<span class="ar">→</span></button></div></div>';
   $("regret").addEventListener("click", () => { delete S.a[cur().id]; render(); });
+  if ($("simbtn")) $("simbtn").addEventListener("click", () => track("SimuladorPrecio"));
 }
 function baseData(formulario){
   const p = new URLSearchParams(location.search), a = S.a;
@@ -672,35 +670,26 @@ function post(data){
 function sendLead(){
   if (S.leadSent) return;
   S.leadSent = true;
-  const a = S.a, data = baseData("landing-amalgama");
-  data.notas = ["Intención: " + a.intencion, "Acepta 5 % más IVA, solo si se vende, y exclusividad: sí", "Ficha de la casa: llega en un segundo aviso si la completa"].join("\n");
-  data.resumen = ["NUEVO LEAD · landing Método AMALGAMA", "Nombre: " + a.nombre, "Teléfono: " + a.telefono, "Email: " + a.email, "Dirección: " + a.direccion, data.notas].join("\n");
-  post(data);
-  try { if (window.fbq) fbq("track", "Lead"); } catch(e) {}
-}
-function sendDetail(){
   const a = S.a, preocupa = (a.preocupa || []).join(" | ");
   const contexto = [
     "Intención: " + a.intencion, "Tipo: " + a.tipo, "¿A la venta?: " + a.estado,
     a.visitas ? "Visitas: " + a.visitas : "", "Le preocupa: " + preocupa, "Precio: " + a.precio,
-    "Fotos/vídeo: " + a.material, "Documentación: " + a.docs, "Después de vender: " + a.despues
+    "Fotos/vídeo: " + a.material, "Documentación: " + a.docs, "Después de vender: " + a.despues,
+    "Acepta 5 % más IVA, solo si se vende, y exclusividad: sí"
   ].filter(Boolean);
-  const data = baseData("landing-amalgama · ficha de la casa");
+  const data = baseData("landing-amalgama");
   Object.assign(data, {tipo: a.tipo, estado: (a.estado || "") + (a.visitas ? " · " + a.visitas : ""), miedo: preocupa, plazo: a.despues,
     visitas: a.visitas || "", preocupaciones: preocupa, precio: a.precio, material: a.material, documentacion: a.docs, despues: a.despues,
     notas: contexto.join("\n")});
-  data.resumen = ["FICHA DE LA CASA · " + a.nombre, "Teléfono: " + a.telefono, "Dirección: " + a.direccion].concat(contexto).join("\n");
+  data.resumen = ["NUEVO LEAD · landing Método AMALGAMA", "Nombre: " + a.nombre, "Teléfono: " + a.telefono, "Email: " + a.email, "Dirección: " + a.direccion].concat(contexto).join("\n");
   post(data);
-  track("FichaCompleta");
+  try { if (window.fbq) fbq("track", "Lead"); } catch(e) {}
 }
-function finish(full){
-  if (full) sendDetail();
+function finish(){
   S.done = true; head();
   const a = S.a;
   const wa = "https://wa.me/" + CONFIG.whatsapp + "?text=" + encodeURIComponent("Hola Andrea, soy " + a.nombre + ". Acabo de rellenar tu formulario para vender mi casa.");
-  const msg = full
-    ? '¡Gracias, ' + esc(a.nombre) + '! Gracias por tu tiempo y por contarme más sobre tu inmueble. Con todo esto llegaré a nuestra videollamada con mejor contexto y así poder ayudarte de verdad. La agendamos en menos de 24 horas. Si lo prefieres, puedes reservarla ya.'
-    : '¡Perfecto, ' + esc(a.nombre) + '! Me lo cuentas en la videollamada. La agendamos en menos de 24 horas. Si lo prefieres, puedes reservarla ya.';
+  const msg = '¡Gracias, ' + esc(a.nombre) + '! Gracias por tu tiempo y por contarme más sobre tu inmueble. Con todo esto llegaré a nuestra videollamada con mejor contexto y así poder ayudarte de verdad. La agendamos en menos de 24 horas. Si lo prefieres, puedes reservarla ya.';
   stage.innerHTML = '<div class="step"><div class="bubble">' + msg + '</div><div class="opts"><a class="btn coral" style="max-width:none" href="' + CONFIG.bookingUrl + '" target="_blank" rel="noopener">Reservar videollamada</a><a class="opt" style="justify-content:center;text-decoration:none" href="' + wa + '" target="_blank" rel="noopener">Escribirme por WhatsApp</a></div></div>';
 }
 $("qback").addEventListener("click", () => { if (S.h.length){ S.i = S.h.pop(); render(); } });
